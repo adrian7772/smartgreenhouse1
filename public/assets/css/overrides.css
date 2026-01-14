@@ -1,0 +1,619 @@
+/* public/assets/css/overrides.css */
+
+/* ==== ukuran default (sidebar 260px) ==== */
+.app-header{
+  position: sticky;      /* tetap nempel di atas */
+  top: 0;
+  background: #fff !important; /* paksa bar putih selalu ada */
+  z-index: 1050;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04);
+}
+
+/* beberapa tema menghitung header pakai left/width relatif sidebar.
+   berikut override aman untuk dua mode: */
+html:not(.sg-mini) .app-header{
+  left: 0 !important;
+  width: 100% !important;
+}
+
+/* ==== saat sidebar MINI (80px) ==== */
+html.sg-mini .app-header{
+  background: #fff !important;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04);
+  /* jika template kamu memakai header fixed/absolute berbasis sidebar,
+     paksa nilai di bawah agar full ke kanan: */
+  left: 0 !important;
+  width: 100% !important;
+}
+
+/* ---- sidebar & body tetap seperti sebelumnya ---- */
+.left-sidebar{ width:260px; transition:width .25s ease; z-index:1040; }
+.body-wrapper{ margin-left:260px; transition:margin-left .25s ease; }
+
+html.sg-mini .left-sidebar{ width:80px !important; }
+html.sg-mini .body-wrapper{ margin-left:80px !important; }
+
+html.sg-mini .hide-menu{ display:none !important; }
+html.sg-mini .sg-brand-text{ display:none !important; }
+html.sg-mini .left-sidebar .sidebar-link{ justify-content:center; text-align:center; padding:12px 0; }
+
+.sidebar-link.active{ background:#e8f5e9; color:#2e7d32; border-radius:6px; }
+.footer{ font-size:13px; color:#6b7280; }
+.status-dot{display:inline-block;width:12px;height:12px;border-radius:999px;background:#22c55e;}
+.status-dot.off{background:#ef4444;}
+.skeleton{background:linear-gradient(90deg,#f2f4f8 25%,#e9edf2 37%,#f2f4f8 63%);background-size:400% 100%;animation:skeleton-loading 1.4s ease infinite;}
+@keyframes skeleton-loading{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* ===== Spasi rapi antara header dan konten utama ===== */
+.app-header { margin-bottom: 0 !important; }
+.body-wrapper > .container-fluid {
+  padding-top: 12px !important;   /* kasih ruang 12px */
+  margin-top: 0 !important;       /* buang margin negatif */
+}
+.sg-navbar { margin-bottom: 0 !important; }
+
+/* ===== Geser icon di sidebar sedikit ke kanan ===== */
+.left-sidebar .sidebar-link {
+  padding-left: 22px !important;  /* default 15px, sekarang lebih lega */
+  display: flex;
+  align-items: center;
+  gap: 10px;                      /* jarak antara icon dan teks */
+}
+
+/* Saat sidebar mengecil (mini), padding dikembalikan agar tetap simetris */
+html.sg-mini .left-sidebar .sidebar-link {
+  padding-left: 0 !important;
+  justify-content: center;
+}
+
+.left-sidebar .sidebar-link { transition: padding 0.25s ease; }
+
+/* ===== Logo sidebar normal ===== */
+.left-sidebar .brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px 22px;
+  transition: all 0.3s ease;
+}
+
+.left-sidebar .brand-logo img {
+  max-height: 36px;
+  width: auto;
+  transition: all 0.3s ease;
+}
+
+/* ===== Saat sidebar mini: logo benar-benar di tengah ===== */
+html.sg-mini .left-sidebar .brand-logo {
+  justify-content: center !important;
+  padding: 16px 0 !important;
+  transform: translateX(4px);   /* geser sedikit ke kanan */
+}
+
+html.sg-mini .left-sidebar .brand-logo img { max-height: 32px; }
+
+/* =============== Hilangkan SCROLLBAR (tetap bisa scroll) =============== */
+/* WebKit (Chrome, Edge, Safari) */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+html, body {
+  scrollbar-width: none;               /* Firefox */
+  -ms-overflow-style: none;            /* IE/Edge Legacy */
+  overflow-y: scroll;                  /* cegah layout shift saat hide bar */
+}
+/* SimpleBar (sidebar) */
+[data-simplebar] .simplebar-track,
+[data-simplebar] .simplebar-scrollbar {
+  display: none !important;
+}
+
+/* (Opsional) jika sidebar masih menampilkan shadow track, paksa hidden */
+.simplebar-mask, .simplebar-offset { scrollbar-width: none; }
+
+/* ======================================================= */
+
+/* ==== Sidebar Animations – SmartGreenhouse ==== */
+:root {
+  --sg-ease: cubic-bezier(.25,.8,.25,1);
+  --sg-dur: .28s;
+  --sg-stagger: 40ms;
+  --sg-active: #3b82f6; /* biru untuk bar aktif */
+}
+
+/* Transisi lebar sidebar (mini <-> full) */
+#sg-sidebar {
+  transition: width var(--sg-dur) var(--sg-ease);
+  will-change: width, transform, opacity;
+}
+
+/* Link dasar */
+#sg-sidebar .sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  border-radius: .75rem;
+  transition: background-color var(--sg-dur) var(--sg-ease),
+              transform var(--sg-dur) var(--sg-ease),
+              color var(--sg-dur) var(--sg-ease);
+  overflow: hidden; /* untuk ripple */
+}
+
+/* Hover: geser halus */
+@media (hover:hover) {
+  #sg-sidebar .sidebar-link:hover {
+    transform: translateX(4px);
+    background-color: rgba(0,0,0,.04);
+  }
+}
+
+/* Aktif: bar kiri animasi */
+#sg-sidebar .sidebar-link.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px; height: 60%;
+  background: var(--sg-active);
+  border-radius: 2px;
+  animation: sg-growY .3s var(--sg-ease);
+}
+@keyframes sg-growY { from { height: 0; opacity: .4; } to { height: 60%; opacity: 1; } }
+
+/* Staggered reveal saat halaman load */
+.sg-nav.is-mounted .sidebar-item .sidebar-link,
+.sg-nav.is-mounted .nav-small-cap {
+  animation: sg-fadeSlide .4s var(--sg-ease) both;
+  animation-delay: calc(var(--i, 0) * var(--sg-stagger));
+}
+@keyframes sg-fadeSlide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+/* Ripple effect */
+#sg-sidebar .sidebar-link .sg-ripple {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: currentColor;
+  opacity: .15;
+  transform: translate(-50%, -50%) scale(1);
+  animation: sg-ripple .6s var(--sg-ease);
+}
+@keyframes sg-ripple {
+  from { transform: translate(-50%, -50%) scale(1); opacity: .25; }
+  to   { transform: translate(-50%, -50%) scale(18); opacity: 0; }
+}
+
+/* Mode mini: sembunyikan label, tampilkan tooltip */
+.sg-mini #sg-sidebar .sidebar-link .hide-menu {
+  opacity: 0; transform: translateX(-8px);
+  transition: opacity var(--sg-dur) var(--sg-ease), transform var(--sg-dur) var(--sg-ease);
+  width: 0; white-space: nowrap;
+}
+
+/* Tooltip saat mini, pakai aria-label */
+.sg-mini #sg-sidebar .sidebar-link {
+  position: relative;
+}
+.sg-mini #sg-sidebar .sidebar-link:hover::after {
+  content: attr(aria-label);
+  position: absolute; left: 100%; top: 50%;
+  transform: translateY(-50%) translateX(12px);
+  background: #111827; color: #fff;
+  padding: .35rem .5rem; border-radius: .5rem;
+  white-space: nowrap; font-size: .75rem;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18);
+  opacity: 1; transition: opacity var(--sg-dur) var(--sg-ease), transform var(--sg-dur) var(--sg-ease);
+  pointer-events: none;
+}
+.sg-mini #sg-sidebar .sidebar-link::after { opacity: 0; }
+
+/* Section label animasi ringan */
+#sg-sidebar .nav-small-cap .hide-menu {
+  display: inline-block;
+  opacity: .85;
+}
+
+/* Reduced motion: hormati preferensi user */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ====== Extend/Shrink Pro – SmartGreenhouse ====== */
+:root{
+  --sg-w-full: 260px;
+  --sg-w-mini: 80px;
+  --sg-ease-spring: cubic-bezier(.2,.8,.2,1);
+  --sg-dur-fast: .22s;
+  --sg-dur: .28s;
+}
+
+/* Pastikan pakai variabel lebar (sinkron dengan aturan lama kamu) */
+.left-sidebar{ width: var(--sg-w-full); transition:
+  width var(--sg-dur) var(--sg-ease-spring),
+  box-shadow var(--sg-dur) var(--sg-ease);
+  will-change: width, transform;
+}
+.body-wrapper{ margin-left: var(--sg-w-full); transition:
+  margin-left var(--sg-dur) var(--sg-ease-spring); }
+
+html.sg-mini .left-sidebar{ width: var(--sg-w-mini) !important; }
+html.sg-mini .body-wrapper{ margin-left: var(--sg-w-mini) !important; }
+
+/* Inner motion: agar konten sidebar terasa bergerak, bukan hanya lebar */
+#sg-sidebar .brand-logo,
+#sg-sidebar .sidebar-nav { transition: transform var(--sg-dur) var(--sg-ease-spring), opacity var(--sg-dur) var(--sg-ease); }
+
+html[data-sg-state="collapsing"] #sg-sidebar .brand-logo,
+html[data-sg-state="collapsing"] #sg-sidebar .sidebar-nav{
+  transform: translateX(-6px);
+  opacity: .98;
+}
+html[data-sg-state="expanding"] #sg-sidebar .brand-logo,
+html[data-sg-state="expanding"] #sg-sidebar .sidebar-nav{
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* Sedikit elevasi saat expand agar terasa “terbuka” */
+html:not(.sg-mini) .left-sidebar{
+  box-shadow: 0 4px 24px rgba(0,0,0,.06);
+}
+html[data-sg-state="collapsing"] .left-sidebar{
+  box-shadow: 0 2px 12px rgba(0,0,0,.05);
+}
+
+/* Micro-interaction item: ikon zoom ringan, teks fade/slide */
+#sg-sidebar .sidebar-link i{
+  transition: transform var(--sg-dur-fast) var(--sg-ease-spring);
+  transform-origin: center;
+}
+html[data-sg-state="expanding"] #sg-sidebar .sidebar-link i{
+  transform: scale(1.06);
+}
+html[data-sg-state="collapsing"] #sg-sidebar .sidebar-link i{
+  transform: scale(.98);
+}
+
+/* Label animasi saat berubah mode */
+#sg-sidebar .sidebar-link .hide-menu{
+  transition: opacity var(--sg-dur) var(--sg-ease), transform var(--sg-dur) var(--sg-ease);
+}
+html:not(.sg-mini) #sg-sidebar .sidebar-link .hide-menu{
+  opacity: 1; transform: translateX(0);
+}
+html.sg-mini #sg-sidebar .sidebar-link .hide-menu{
+  opacity: 0; transform: translateX(-8px);
+}
+
+/* Bar aktif ikut “grow” tiap pindah mode */
+#sg-sidebar .sidebar-link.active::before{
+  transition: height var(--sg-dur-fast) var(--sg-ease-spring), transform var(--sg-dur-fast) var(--sg-ease-spring);
+}
+html[data-sg-state="expanding"] #sg-sidebar .sidebar-link.active::before{
+  transform: translateY(-50%) scaleY(1.04);
+}
+html[data-sg-state="collapsing"] #sg-sidebar .sidebar-link.active::before{
+  transform: translateY(-50%) scaleY(.96);
+}
+
+/* Stagger re-run ketika mode berganti (lebih hidup) */
+html.sg-animating .sg-nav .sidebar-item .sidebar-link,
+html.sg-animating .sg-nav .nav-small-cap{
+  animation: sg-fadeSlide .36s var(--sg-ease) both;
+}
+
+/* Mobile scrim (tap di luar untuk tutup) – tampil saat expanded di layar kecil */
+@media (max-width: 1199px){
+  .sg-scrim{
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.24);
+    backdrop-filter: blur(1px);
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--sg-dur) var(--sg-ease);
+    z-index: 1039; /* di bawah sidebar (1040) */
+  }
+  html:not(.sg-mini) .sg-scrim{ opacity: 1; pointer-events: auto; }
+}
+
+/* Hormati reduced-motion */
+@media (prefers-reduced-motion: reduce){
+  .left-sidebar, .body-wrapper, #sg-sidebar .brand-logo, #sg-sidebar .sidebar-nav,
+  #sg-sidebar .sidebar-link i, #sg-sidebar .sidebar-link .hide-menu {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+
+/* === Override aktif sidebar agar jadi pill kecil === */
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px !important;
+  margin: 4px 12px !important;
+  border-radius: 12px !important;
+  width: auto !important;
+  color: #344767 !important;
+  background: transparent !important;
+  transition: all 0.25s ease;
+}
+
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link:hover {
+  background-color: rgba(13, 110, 253, 0.08) !important;
+  color: #0d6efd !important;
+}
+
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link.active {
+  background-color: #0d6efd !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3) !important;
+}
+
+/* Icon tetap sejajar */
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link i {
+  font-size: 1rem !important;
+  line-height: 1;
+}
+/* === Uniform Pill Sidebar Style === */
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px !important;
+  margin: 4px auto !important;
+  width: 85% !important;              /* <-- semua pill sama lebar */
+  border-radius: 12px !important;
+  color: #344767 !important;
+  background: transparent !important;
+  transition: all 0.25s ease;
+}
+
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link:hover {
+  background-color: rgba(13, 110, 253, 0.08) !important;
+  color: #0d6efd !important;
+}
+
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link.active {
+  background-color: #0d6efd !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3) !important;
+}
+
+/* ikon tetap sejajar */
+#sg-sidebar .sidebar-nav .sidebar-item .sidebar-link i {
+  font-size: 1rem !important;
+  line-height: 1;
+}
+
+
+/* === Tooltip nama menu saat sidebar mini === */
+
+/* pastikan item bisa jadi anchor utk tooltip */
+html.sg-mini #sg-sidebar .sidebar-nav .sidebar-item .sidebar-link {
+  position: relative;
+  overflow: visible; /* biar pseudo element tidak terpotong */
+}
+
+/* balon tooltip */
+html.sg-mini #sg-sidebar .sidebar-nav .sidebar-item .sidebar-link::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);            /* muncul di kanan ikon */
+  transform: translateY(-50%) translateX(4px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(12, 65, 92);   /* gelap elegan */
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(12, 66, 92, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1200;
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+/* segitiga kecil (arrow) */
+html.sg-mini #sg-sidebar .sidebar-nav .sidebar-item .sidebar-link::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left-color: rgba(46, 94, 184, 0.96);
+  opacity: 0;
+  z-index: 1199;
+  transition: opacity .15s ease;
+}
+
+/* tampilkan saat hover atau fokus keyboard */
+html.sg-mini #sg-sidebar .sidebar-nav .sidebar-item .sidebar-link:hover::after,
+html.sg-mini #sg-sidebar .sidebar-nav .sidebar-item .sidebar-link:focus-visible::after,
+html.sg-mini #sg-sidebar .sidebar-nav .sidebar-item .sidebar-link:hover::before,
+html.sg-mini #sg-sidebar .sidebar-nav .sidebar-item .sidebar-link:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* kalau pakai SimpleBar, cegah pemotongan tooltip */
+#sg-sidebar .simplebar-content-wrapper,
+#sg-sidebar .simplebar-mask {
+  overflow: visible !important;
+}
+
+
+/* === Padding keseluruhan sidebar === */
+#sg-sidebar {
+  padding-left: 4px !important; /*kanan */
+}
+
+
+
+/* ==== Header user meta ==== */
+.user-meta .user-name { line-height: 1.1; }
+.user-meta .user-role { line-height: 1.1; color: #6b7280; }
+
+/* Dropdown notifikasi */
+.dropdown-menu-notif {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid rgba(0,0,0,.06);
+  box-shadow: 0 8px 32px rgba(0,0,0,.12);
+}
+.dropdown-menu-notif .dropdown-item:hover {
+  background-color: rgba(13,110,253,.05);
+}
+
+/* ==== Perbaiki tampilan nama & role user di header ==== */
+/* ==== Header user meta refined ==== */
+.user-meta .user-name {
+  font-size: 0.85rem;         /* lebih kecil & proporsional */
+  font-weight: 500;           /* tidak terlalu tebal */
+  line-height: 1.15;
+  color: #1f2937;             /* abu tua elegan */
+  letter-spacing: 0.1px;      /* rapat dan modern */
+}
+
+.user-meta .user-role {
+  font-size: 0.7rem;          /* lebih kecil, seperti label */
+  font-weight: 400;
+  color: #9ca3af;             /* abu-abu lembut */
+  line-height: 1.1;
+  margin-top: -1px;           /* rapikan jarak vertikal */
+}
+
+.navbar .nav-link img {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+/* ==== Reposisi badge notifikasi agar tidak melenceng ==== */
+.nav-item .nav-icon-hover {
+  position: relative;
+}
+
+.nav-item .nav-icon-hover .badge {
+  top: 25px !important;
+  right: 10px !important;
+  left: auto !important;
+  transform: none !important;
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Animasi dropdown notifikasi */
+.dropdown-menu-notif.show {
+  animation: fadeInDown 0.2s ease;
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ==== Animasi dropdown profil ==== */
+.dropdown-menu.show {
+  animation: fadeSlideDown 0.22s cubic-bezier(.25,.8,.25,1);
+  transform-origin: top right;
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Tambahan halus untuk efek keluar (saat menutup dropdown) */
+.dropdown-menu.hide {
+  animation: fadeSlideUp 0.18s cubic-bezier(.25,.8,.25,1);
+  transform-origin: top right;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+
+/* ==== User name & role refined professional look ==== */
+.user-meta .user-name {
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #1e293b; /* teks utama gelap elegan */
+  letter-spacing: 0.1px;
+}
+
+.user-meta .user-role {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #3b82f6; /* biru profesional berbeda dari nama */
+  line-height: 1.1;
+  margin-top: 1px;
+  letter-spacing: 0.15px;
+  text-transform: capitalize;
+}
+
+/* ==== Hover interaksi di area profil ==== */
+#profileMenu {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 0.2s ease;
+}
+
+#profileMenu:hover .user-name {
+  color: #0d6efd; /* sedikit highlight saat hover */
+}
+
+#profileMenu:hover .user-role {
+  color: #2563eb; /* biru lebih dalam saat hover */
+}
+
+/* ==== Panah dropdown profil ==== */
+#profileMenu i.ti-chevron-down {
+  font-size: 0.9rem;
+  color: #9ca3af;
+  transition: transform 0.25s ease, color 0.25s ease;
+  transform-origin: center;
+}
+
+/* Saat dropdown aktif (ditekan & menu terbuka) — rotasi 180° */
+.nav-item.dropdown.show > a#profileMenu i.ti-chevron-down,
+#profileMenu[aria-expanded="true"] i.ti-chevron-down {
+  transform: rotate(180deg);
+  color: #0d6efd;
+}
+
+/* Hover hanya ubah warna (tanpa rotasi) */
+#profileMenu:hover i.ti-chevron-down {
+  color: #0d6efd;
+}
+
+
